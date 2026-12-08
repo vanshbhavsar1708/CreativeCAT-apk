@@ -1,0 +1,46 @@
+name: Build CreativeCAT & Admin APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-apks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build CreativeCAT.apk and admin.apk
+        run: gradle assembleCreativecatDebug assembleAdminDebug --no-daemon
+
+      - name: Prepare APK outputs
+        run: |
+          mkdir -p release-apks
+          cp app/build/outputs/apk/creativecat/debug/app-creativecat-debug.apk release-apks/CreativeCAT.apk
+          cp app/build/outputs/apk/admin/debug/app-admin-debug.apk release-apks/admin.apk
+
+      - name: Upload CreativeCAT.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: CreativeCAT-APK
+          path: release-apks/CreativeCAT.apk
+
+      - name: Upload admin.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Admin-APK
+          path: release-apks/admin.apk
